@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<configuration name="conference.conf" description="Audio Conference">
+  <advertise>
+    <room name="3000@$${domain}" status="FreeSWITCH"/>
+  </advertise>
+
+  <!-- DTMF controls available to every conference member. -->
+  <caller-controls>
+    <group name="default">
+      <control action="mute" digits="0"/>
+      <control action="deaf mute" digits="*"/>
+      <control action="energy up" digits="9"/>
+      <control action="energy equ" digits="8"/>
+      <control action="energy dn" digits="7"/>
+      <control action="vol talk up" digits="3"/>
+      <control action="vol talk zero" digits="2"/>
+      <control action="vol talk dn" digits="1"/>
+      <control action="vol listen up" digits="6"/>
+      <control action="vol listen zero" digits="5"/>
+      <control action="vol listen dn" digits="4"/>
+      <control action="hangup" digits="#"/>
+    </group>
+  </caller-controls>
+
+  <profiles>
+    <profile name="default">
+      <param name="domain" value="$${domain}"/>
+      <param name="rate" value="8000"/>
+      <param name="interval" value="20"/>
+      <param name="energy-level" value="100"/>
+      <param name="comfort-noise" value="true"/>
+      <param name="moh-sound" value="$${hold_music}"/>
+      <param name="enter-sound" value="tone_stream://%(200,0,500,600,700)"/>
+      <param name="exit-sound" value="tone_stream://%(500,0,300,200)"/>
+      <param name="ack-sound" value="tone_stream://%(100,0,700,0)"/>
+      <param name="muted-sound" value="tone_stream://%(100,0,300,0)"/>
+      <param name="unmuted-sound" value="tone_stream://%(100,0,900,0)"/>
+      <param name="caller-id-name" value="$${outbound_caller_name}"/>
+      <param name="caller-id-number" value="$${outbound_caller_id}"/>
+    </profile>
+  </profiles>
+</configuration>

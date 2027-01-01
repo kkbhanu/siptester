@@ -1,0 +1,302 @@
+[
+  {
+    "n": 2198, "year": 1997, "cat": "Media & Codecs", "title": "RTP Payload for Redundant Audio Data",
+    "why": "Sending a copy of previous audio frames in the same RTP packet so packet loss does not create audible gaps.",
+    "key": ["RED payload format defined inside RTP, not a separate stream.", "Each redundant block carries a timestamp offset and payload type.", "Mostly historical now; Opus and modern PLC/FEC often replace it."],
+    "ops": "If you see payload type for RED in an SDP, expect larger packets and reduced loss concealment artifacts. Check MTU and jitter buffer behaviour."
+  },
+  {
+    "n": 3261, "year": 2002, "cat": "Core SIP", "title": "SIP: Session Initiation Protocol",
+    "why": "The core specification. Every SIP concept, method, header, transaction and dialog rule starts here.",
+    "key": ["Methods: INVITE, ACK, BYE, CANCEL, OPTIONS, REGISTER.", "Transactions use Via branches, CSeq and state machines; dialogs use To tag + From tag + Call-ID.", "Defines UAC/UAS, proxy vs B2BUA, location service, registrations and the offer/answer exchange."],
+    "ops": "Learn Section 4 (overview), 8 (UAC), 9 (UAS), 10 (proxies), 12 (transactions), 17 (dialogs) first. Almost every SIP bug is a dialog/transaction mismatch."
+  },
+  {
+    "n": 3262, "year": 2002, "cat": "Core SIP", "title": "Reliability of Provisional Responses in SIP",
+    "why": "Adds PRACK and the 100rel option tag so important 1xx responses (183 Session Progress) are reliably acknowledged.",
+    "key": ["UAS sends 18x with Require: 100rel and RSeq; UAC answers with PRACK containing RAck.", "PRACK is a separate non-INVITE transaction inside the early dialog.", "Without it, a lost 183 can mean no early media and no ringback."],
+    "ops": "Carrier interconnects often require 100rel. If the far end retransmits 183 forever, check whether your PRACK matches RSeq/CSeq correctly."
+  },
+  {
+    "n": 3263, "year": 2002, "cat": "Routing & Identity", "title": "Locating SIP Servers",
+    "why": "Explains how a SIP URI becomes an IP, port and transport using DNS NAPTR, SRV and A/AAAA records.",
+    "key": ["NAPTR selects the service (SIP+D2U, SIPS+D2T, etc.), SRV selects host/port, A/AAAA resolves the host.", "Transport selection impacts MTU, NAT and TLS behaviour.", "Fallback rules apply when a record type is missing."],
+    "ops": "Most 'one-way audio' and '404 to carrier' incidents start as a DNS NAPTR/SRV mistake. Verify with dig: NAPTR -> SRV -> A/AAAA."
+  },
+  {
+    "n": 3264, "year": 2002, "cat": "Media & Codecs", "title": "An Offer/Answer Model with SDP",
+    "why": "Defines how one side proposes media (offer) and the other accepts/rejects it (answer).",
+    "key": ["Offer and answer are carried in INVITE/200 OK, 200 OK/ACK, or UPDATE flows.", "Answer must use the same number of m-lines; rejected streams get port 0.", "Direction attributes (sendrecv, sendonly, recvonly, inactive) are negotiated here."],
+    "ops": "When media fails, compare offer and answer m-line by m-line. Port 0 in the answer means the far side refused that media."
+  },
+  {
+    "n": 3265, "year": 2002, "cat": "Events & Presence", "title": "SIP-Specific Event Notification",
+    "why": "Introduced SUBSCRIBE and NOTIFY and the event-package concept. Superseded by RFC 6665 but still referenced everywhere.",
+    "key": ["SUBSCRIBE creates a subscription dialog; NOTIFY carries state.", "Event header identifies the package (presence, dialog, message-summary, refer).", "Subscription state: pending, active, terminated; uses Expires and Subscription-State."],
+    "ops": "Read it for history and interop with old devices; implement against RFC 6665. MWI (message-summary) is still one of the most used packages."
+  },
+  {
+    "n": 3266, "year": 2002, "cat": "Media & Codecs", "title": "Support for IPv6 in SDP",
+    "why": "Clarifies how IPv6 addresses and address types are represented in SDP c= and o= lines.",
+    "key": ["Uses addrtype IP6 and RFC 5952 text format.", "Connection address rules, multicast scope and multiple address notation.", "Needed when mixing IPv4 and IPv6 media in one offer."],
+    "ops": "IPv6-only media failures are often SDP c= lines still containing IP4 addresses, or ICE candidates missing for one family."
+  },
+  {
+    "n": 3311, "year": 2002, "cat": "Core SIP", "title": "The SIP UPDATE Method",
+    "why": "Allows changing session parameters before the INVITE is answered, without waiting for a re-INVITE.",
+    "key": ["UPDATE can modify SDP during early dialog/early media.", "Avoids glare between UAS re-INVITE and UAC re-INVITE.", "Requires the updated session to remain compatible with the original offer."],
+    "ops": "Useful for codec re-negotiation during ringback or early media. If a platform rejects UPDATE, fall back to re-INVITE after 200 OK."
+  },
+  {
+    "n": 3325, "year": 2002, "cat": "Routing & Identity", "title": "Asserted Identity within Trusted Networks",
+    "why": "Defines P-Asserted-Identity and related headers used inside a trusted SIP network.",
+    "key": ["P-Asserted-Identity (PAI) carries a verified identity.", "Privacy header controls whether PAI may be exposed downstream.", "Only meaningful between hops with a trust relationship."],
+    "ops": "Never trust PAI from an untrusted interface. Strip or overwrite it at the edge; use it for caller-ID and per-user routing only after authentication."
+  },
+  {
+    "n": 3326, "year": 2002, "cat": "Core SIP", "title": "The Reason Header Field for SIP",
+    "why": "Carries the reason a request was generated, e.g. the Q.850 cause behind a SIP CANCEL or BYE.",
+    "key": ["Common form: Reason: SIP ;cause=200 ;text=\"Call completed elsewhere\".", "Also used to carry ISUP, Q.850 and PRI cause values across gateways.", "Helps preserve failure semantics across protocol boundaries."],
+    "ops": "When mapping SIP codes to PSTN causes (and back), inspect Reason and Warning headers, not just the status line."
+  },
+  {
+    "n": 3327, "year": 2002, "cat": "Routing & Identity", "title": "SIP Extension Header Field for Registering Non-Adjacent Contacts",
+    "why": "Defines the Path header so a registrar can record outbound proxies in the registration path.",
+    "key": ["REGISTER with Path: header is stored and inserted into requests routed to the registered user.", "Essential when the registrar is not the first-hop proxy.", "Works with RFC 5626 outbound flows."],
+    "ops": "In Kamailio, if registration goes through a load balancer, use Path so returned requests traverse the same proxy and keep NAT bindings alive."
+  },
+  {
+    "n": 3389, "year": 2002, "cat": "Media & Codecs", "title": "RTP Payload for Comfort Noise (CN)",
+    "why": "Describes the silent audio payload used for comfort noise during VAD silence periods.",
+    "key": ["Payload carries noise level and spectral parameters.", "Prevents the 'dead air' perception during silence suppression.", "Negotiated as a normal RTP payload type in SDP."],
+    "ops": "If calls sound too silent or clipped, check whether VAD/CN is enabled consistently on both legs and whether Transcoding profiles keep CN payloads."
+  },
+  {
+    "n": 3398, "year": 2002, "cat": "Interop & Emergency", "title": "ISUP to SIP Mapping",
+    "why": "Maps ISDN User Part signalling and cause codes into SIP and INFO bodies for PSTN interworking.",
+    "key": ["Maps ISUP messages (IAM, ACM, ANM, REL, RLC) to SIP INVITE, 18x, 200, BYE.", "Defines ISUP encapsulation in INFO bodies.", "Cause-code translation tables are the operational gold."],
+    "ops": "Carrier disputes usually come down to a cause-code mismatch. Capture both SIP signalling and the PRI/SS7 trace and compare Q.850 values."
+  },
+  {
+    "n": 3428, "year": 2002, "cat": "Events & Presence", "title": "SIP Extension for Instant Messaging",
+    "why": "Defines the MESSAGE method for page-mode, one-shot instant messages.",
+    "key": ["MESSAGE is sent outside a dialog and is acknowledged with 200 OK.", "Body is typically text/plain or message/cpim.", "No media session is created."],
+    "ops": "Useful for SMS gateways and OTP/paging. Do not use it for high-volume chat; use MSRP or a queue-backed service."
+  },
+  {
+    "n": 3515, "year": 2003, "cat": "Core SIP", "title": "The SIP REFER Method",
+    "why": "The basis for call transfer: one party asks another to send a new request (usually INVITE) to a third party.",
+    "key": ["REFER includes Refer-To and optionally Referred-By.", "Receiver MUST subscribe to the 'refer' event package and send NOTIFY with progress.", "NOTIFY states: trying, proceeding, complete, failed."],
+    "ops": "Debug transfers by following the REFER -> 202 Accepted -> SUBSCRIBE -> NOTIFY chain and the new INVITE's Replaces header. Missing NOTIFY means the transferring phone may show a stuck transfer."
+  },
+  {
+    "n": 3550, "year": 2003, "cat": "Media & Codecs", "title": "RTP: A Transport Protocol for Real-Time Applications",
+    "why": "The media-plane foundation: sequence numbers, timestamps, SSRC, jitter and RTCP.",
+    "key": ["RTP header: version, payload type, seq, timestamp, SSRC, optional CSRC.", "RTCP reports (SR/RR, SDES, BYE, APP) provide loss/jitter statistics.", "Defines session bandwidth and jitter buffer concepts."],
+    "ops": "Use rtcp SR/RR and seq gaps to prove packet loss. RTP timestamps advance by sampling rate (PCMU = 8000/s, video = 90000/s)."
+  },
+  {
+    "n": 3551, "year": 2003, "cat": "Media & Codecs", "title": "RTP Profile for Audio and Video Conferences",
+    "why": "The standard RTP/AVP profile that assigns static payload types such as PCMU (0) and PCMA (8).",
+    "key": ["Static payload types 0=PCMU, 8=PCMA, 4=G723, 18=G729, 26=JPEG, 31=H261.", "Dynamic payload types 96-127 are mapped with a=rtpmap.", "Defines RTP/AVP and RTP/AVPF profile behaviour."],
+    "ops": "Know the first dozen payload types by heart; it makes Wireshark captures readable at a glance."
+  },
+  {
+    "n": 3581, "year": 2003, "cat": "Routing & Identity", "title": "Symmetric Response Routing (rport)",
+    "why": "Lets a client behind NAT ask the server to send responses back to the source IP/port it actually received.",
+    "key": ["Client adds rport (empty) to Via; server fills rport with observed source port.", "Responses go to the observed address, not the possibly wrong Via host.", "Foundation of NAT traversal before RFC 5626."],
+    "ops": "If REGISTER succeeds but INVITE never reaches the phone, inspect Via: rport and whether the proxy honours it (Kamailio: set rport via keepalive)."
+  },
+  {
+    "n": 3611, "year": 2003, "cat": "Media & Codecs", "title": "RTP Control Protocol Extended Reports (RTCP XR)",
+    "why": "Adds detailed quality reports: packet loss, discard, burst/density, delay and jitter metrics.",
+    "key": ["XR report blocks are appended to RTCP.", "Used for MOS estimation and SLA reporting.", "Common in carriers and contact centres."],
+    "ops": "Homer/HEP and RTCP XR collectors can give per-call MOS. Correlate poor MOS with loss and jitter before blaming codecs."
+  },
+  {
+    "n": 3711, "year": 2004, "cat": "Security", "title": "Secure Real-time Transport Protocol (SRTP)",
+    "why": "Encrypts and authenticates RTP/RTCP media.",
+    "key": ["AES-CTR encryption, HMAC-SHA1 authentication, replay protection.", "Master key/salt derived from signalling keying material.", "SRTCP protects RTCP with its own index and authentication tag."],
+    "ops": "Never log keying material. If media is encrypted but SRTP fails, captures show RTP only as encrypted payload — use debug logs or a proper SRTP-capable tool."
+  },
+  {
+    "n": 3856, "year": 2004, "cat": "Events & Presence", "title": "A Presence Event Package for SIP",
+    "why": "Defines the 'presence' event package carried by SUBSCRIBE/NOTIFY.",
+    "key": ["Presence state is carried as PIDF/XML bodies.", "Watcher authentication and subscription authorization are part of the design.", "Uses presence.winfo for watcher-info."],
+    "ops": "For presence debugging, look at the NOTIFY body and Subscription-State, not just the 200 OK for SUBSCRIBE."
+  },
+  {
+    "n": 3863, "year": 2004, "cat": "Events & Presence", "title": "Presence Information Data Format (PIDF)",
+    "why": "The XML format used inside presence NOTIFY messages.",
+    "key": ["<presence>, <tuple>, <status><basic>open/closed</basic>, <contact>.", "Extensible with additional presence data formats such as geolocation.", "PIDF is also reused by location (PIDF-LO)."],
+    "ops": "Malformed PIDF XML is a common reason a softphone shows no presence even though NOTIFY arrived."
+  },
+  {
+    "n": 3966, "year": 2004, "cat": "Routing & Identity", "title": "The tel URI for Telephone Numbers",
+    "why": "Represents telephone numbers (E.164 and local numbers) as URIs, e.g. tel:+15551234567.",
+    "key": ["Global numbers start with '+'; local numbers need phone-context.", "Used in From/To/P-Asserted-Identity and in ENUM lookups.", "Separates identity from SIP transport."],
+    "ops": "Normalize numbers to E.164 at the edge; keep original dialled digits in a separate header if you need billing or dialplan semantics."
+  },
+  {
+    "n": 4028, "year": 2005, "cat": "Core SIP", "title": "Session Timers in SIP",
+    "why": "Keeps calls alive (or detects dead peers) using re-INVITE/UPDATE refreshers.",
+    "key": ["Session-Expires and Min-SE headers; option tag 'timer'.", "One UA is the refresher, negotiated in the 2xx.", "If not refreshed, UAs send BYE."],
+    "ops": "Unexpected BYE after exactly ~30/60/1800 seconds is almost always a session-timer mismatch. Check Min-SE on both ends."
+  },
+  {
+    "n": 4103, "year": 2005, "cat": "Media & Codecs", "title": "RTP Payload for Text Conversation (T.140)",
+    "why": "Real-time text (RTT) transport over RTP, used by accessibility and emergency services.",
+    "key": ["T.140 characters sent as RTP payload with redundancy.", "Supports real-time text during a voice call.", "Relevant for TTY/RTT interworking."],
+    "ops": "If a PSAP requests RTT, the SDP will include a text m-line with T.140 — do not strip it."
+  },
+  {
+    "n": 4145, "year": 2005, "cat": "Media & Codecs", "title": "TCP-Based Media Transport in SDP",
+    "why": "Describes how to signal TCP-based media (such as MSRP or BFCP) in SDP m-lines.",
+    "key": ["m=... TCP/TLS/<app> with setup:active/passive/holdconn.", "Defines connection orientation for TCP media.", "Common for MSRP chat and file transfer."],
+    "ops": "When a WebRTC or messaging client sends TCP media, ensure your SDP parser understands setup=active vs passive or the connection never opens."
+  },
+  {
+    "n": 4475, "year": 2006, "cat": "Core SIP", "title": "SIP Torture Test Messages",
+    "why": "A catalogue of nasty-but-legal SIP messages every implementation should survive.",
+    "key": ["Long headers, multiple Contact values, odd quoting, escaped characters.", "Tests parser robustness and transaction matching.", "Great source of regression test cases."],
+    "ops": "Use these as fuzz/regression inputs for your SIP parser or Kamailio/FreeSWITCH upgrade testing."
+  },
+  {
+    "n": 4566, "year": 2006, "cat": "Media & Codecs", "title": "SDP: Session Description Protocol",
+    "why": "The classic SDP specification; still the most quoted version in deployed systems. Obsoleted by RFC 8866.",
+    "key": ["v=, o=, s=, c=, t=, m=, a= line structure and strict ordering.", "Attributes such as rtpmap, fmtp, ptime, sendrecv, rtcp.", "Session-level values act as defaults for media-level values."],
+    "ops": "Learn to read SDP visually: find m= lines first, then a=rtpmap, then c=/ICE candidates and direction."
+  },
+  {
+    "n": 4568, "year": 2006, "cat": "Security", "title": "SDP Security Descriptions for Media Streams",
+    "why": "Carries SRTP keying material in SDP (a=crypto). Simple but only safe over hop-by-hop TLS.",
+    "key": ["a=crypto:1 AES_CM_128_HMAC_SHA1_80 inline:...", "Key lifetime and MKI parameters.", "Deprecated in browsers in favour of DTLS-SRTP."],
+    "ops": "SDES over UDP is insecure. If you must use it, require TLS between SIP hops and never expose keys in logs."
+  },
+  {
+    "n": 4585, "year": 2006, "cat": "Media & Codecs", "title": "Extended RTP Profile for RTCP-Based Feedback (RTP/AVPF)",
+    "why": "Adds feedback messages such as PLI, FIR and NACK used to recover from video loss.",
+    "key": ["RTP/AVPF profile with a=rtcp-fb attributes in SDP.", "Full Intra Request (FIR), Picture Loss Indication (PLI), generic NACK.", "Foundation for WebRTC video recovery."],
+    "ops": "If video freezes until keyframe, verify rtcp-fb:*-fir/pli/nack is negotiated end-to-end."
+  },
+  {
+    "n": 4733, "year": 2006, "cat": "Media & Codecs", "title": "RTP Payload for DTMF Digits, Telephony Tones and Telephony Signals",
+    "why": "The standard way to carry DTMF as RTP telephone-event payloads. Obsoletes RFC 2833.",
+    "key": ["a=rtpmap:101 telephone-event/8000 and a=fmtp:101 0-16.", "DTMF is sent in-band as RTP events with duration markers.", "Also defines tone and cascade event packages."],
+    "ops": "IVR not receiving digits? Check telephone-event payload negotiation and whether a B2BUA regenerates events instead of passing them through."
+  },
+  {
+    "n": 4867, "year": 2007, "cat": "Media & Codecs", "title": "RTP Payload Format for AMR and AMR-WB",
+    "why": "Packetization rules for 3GPP AMR and AMR-WB (G.722.2) speech codecs.",
+    "key": ["Both bandwidth-efficient and octet-aligned modes.", "a=fmtp parameters: mode-set, octet-align, crc, robust-sorting.", "AMR-WB is 16 kHz wideband speech."],
+    "ops": "Interoperability bugs often come from octet-align mismatch. Compare fmtp lines on offer and answer."
+  },
+  {
+    "n": 4975, "year": 2007, "cat": "Events & Presence", "title": "The Message Session Relay Protocol (MSRP)",
+    "why": "Session-based instant messaging and file transfer over a TCP relay.",
+    "key": ["Uses SDP m=application with TCP/MSRP or TCP/TLS/MSRP.", "MESSAGE requests with Byte-Range for chunks.", "Relay can be a central server or peer-to-peer."],
+    "ops": "For chat/file transfer at scale, MSRP sessions are preferable to flooding SIP MESSAGE. A queue can fan-out messages after the MSRP gateway."
+  },
+  {
+    "n": 5626, "year": 2009, "cat": "Routing & Identity", "title": "Managing Client-Initiated Connections in SIP (Outbound)",
+    "why": "Defines SIP outbound: long-lived TCP/TLS connections, keepalives, flow tokens and connection reuse for NAT and mobile clients.",
+    "key": ["Register with Supported: outbound and Contact;+sip.instance + reg-id.", "Server returns Flow-Token and uses the existing connection for requests.", "CRLF ping keepalives prevent NAT timeout."],
+    "ops": "For WebRTC/mobile clients behind NAT this is the modern alternative to rport. Kamailio needs tcp_keepalive/free_socket_timeout tuning; FreeSWITCH needs SIP keepalive intervals aligned."
+  },
+  {
+    "n": 5763, "year": 2010, "cat": "Security", "title": "Framework for Establishing SRTP Keying Material Using DTLS",
+    "why": "Describes how DTLS handshakes produce keys for SRTP, the WebRTC model.",
+    "key": ["DTLS-SRTP keying via exporter.", "Certificate fingerprint is signalled in SDP and verified.", "Avoids putting keys directly in SDP."],
+    "ops": "WebRTC to SIP gateways must verify the fingerprint or they are open to MITM. Check a=fingerprint in SDP."
+  },
+  {
+    "n": 5764, "year": 2010, "cat": "Security", "title": "DTLS Extension to Establish Keys for SRTP",
+    "why": "The DTLS-SRTP specification itself: use-srtp extension and key derivation.",
+    "key": ["DTLS handshake over the media path (usually UDP).", "SRTP protection profiles negotiate AES/HMAC suites.", "STUN/ICE commonly precedes the handshake."],
+    "ops": "If SRTP fails only for WebRTC callers, capture ICE/DTLS handshake first; RTP alone will look empty."
+  },
+  {
+    "n": 5923, "year": 2010, "cat": "Routing & Identity", "title": "Connection Reuse in SIP",
+    "why": "Allows a SIP request to be sent on an existing reliable connection to the same host.",
+    "key": ["Reuse rules for TCP/TLS connections per hop.", "Does not change Via branch or transaction matching.", "Reduces TCP/TLS handshake load."],
+    "ops": "When load testing, connection reuse changes socket counts dramatically — measure both with and without it."
+  },
+  {
+    "n": 6086, "year": 2011, "cat": "Core SIP", "title": "SIP INFO Method and Package Framework",
+    "why": "The modern definition of INFO: carrying application-level data inside an existing dialog, with named Info Packages.",
+    "key": ["Recv-Info advertises which packages a UA accepts; Info-Package labels each INFO.", "469 Bad Info Package response.", "Legacy INFO (RFC 2976 style) still allowed but discouraged."],
+    "ops": "DTMF-over-INFO is widely deployed but not standardized here. Prefer RFC 4733 telephone-event for new designs; if you must accept INFO DTMF, scope it to known peers."
+  },
+  {
+    "n": 6184, "year": 2011, "cat": "Media & Codecs", "title": "RTP Payload Format for H.264 Video",
+    "why": "How H.264 NAL units are packetized into RTP, including STAP-A, FU-A and SPS/PPS handling.",
+    "key": ["a=fmtp profile-level-id, packetization-mode, sprop-parameter-sets.", "Single NAL, STAP-A aggregation and FU-A fragmentation.", "Common cause of one-way or frozen video when mismatched."],
+    "ops": "If video shows only keyframes or black screen, compare profile-level-id and packetization-mode on both SDPs."
+  },
+  {
+    "n": 6442, "year": 2011, "cat": "Interop & Emergency", "title": "Location Conveyance for SIP",
+    "why": "Defines the Geolocation header and how location-by-value or location-by-reference travels in SIP.",
+    "key": ["Geolocation: <cid:...> or a HTTPS URI.", "Geolocation-Error and Geolocation-Routing headers.", "Used with PIDF-LO body for civic/geospatial location."],
+    "ops": "Emergency calls must carry accurate location; check whether your proxy strips Geolocation or the PIDF-LO body."
+  },
+  {
+    "n": 6443, "year": 2011, "cat": "Interop & Emergency", "title": "Framework for Emergency Calling Using Internet Multimedia",
+    "why": "Overall architecture for VoIP emergency calls: location, LoST mapping, ESRP and PSAP routing.",
+    "key": ["Uses urn:service:sos service URNs.", "LIS + HELD/LLDP/DHCP for location, LoST for routing to PSAP.", "Call-back and mid-call behaviour requirements."],
+    "ops": "Emergency routing must override normal least-cost routing. Test location updates and callback numbers, not only dial strings."
+  },
+  {
+    "n": 6455, "year": 2011, "cat": "WebRTC & Transport", "title": "The WebSocket Protocol",
+    "why": "The HTTP-friendly full-duplex transport used by signalling services such as LiveKit and WebRTC apps.",
+    "key": ["Upgrade handshake, ws:// and wss:// schemes.", "Text and binary frames, ping/pong keepalives.", "Browser API underlies real-time signalling channels."],
+    "ops": "Reverse proxies must support Upgrade headers and long-lived connections; set appropriate read timeouts."
+  },
+  {
+    "n": 6665, "year": 2012, "cat": "Events & Presence", "title": "SIP-Specific Event Notification",
+    "why": "The current event notification framework: SUBSCRIBE/NOTIFY state machines, obsoleting RFC 3265.",
+    "key": ["Subscription dialog states: init, active, pending, waiting, terminated.", "NOTIFY must always include Subscription-State with reason/expires.", "Forking and re-subscribe behaviour clarified."],
+    "ops": "If a phone shows 'not subscribed', inspect NOTIFY Subscription-State and Expires. Many bugs are an early termination NOTIFY with reason=timeout."
+  },
+  {
+    "n": 6716, "year": 2012, "cat": "Media & Codecs", "title": "Definition of the Opus Audio Codec",
+    "why": "The modern default audio codec: low latency, adjustable bitrate, wideband and fullband.",
+    "key": ["Combines SILK (speech) and CELT (music) modes.", "6 kb/s to 510 kb/s, 2.5 ms to 60 ms frames.", "Built-in VAD/PLC; very robust to packet loss."],
+    "ops": "Prefer Opus for WebRTC and modern SIP clients. Set maxaveragebitrate and useinbandfec in fmtp to control quality."
+  },
+  {
+    "n": 7064, "year": 2013, "cat": "WebRTC & Transport", "title": "URI Scheme for STUN",
+    "why": "Defines stun: and stuns: URIs used in ICE configuration.",
+    "key": ["stun:host[:port] and stuns: for TLS.", "Used in WebRTC iceServers configuration.", "Closely paired with TURN URI usage."],
+    "ops": "Mis-typed STUN URIs (missing transport or wrong scheme) are a common cause of no ICE candidates in browsers."
+  },
+  {
+    "n": 7587, "year": 2015, "cat": "Media & Codecs", "title": "RTP Payload Format for the Opus Speech and Audio Codec",
+    "why": "How Opus is carried in RTP and signalled in SDP.",
+    "key": ["a=rtpmap:111 opus/48000/2.", "fmtp: minptime, useinbandfec, usedtx, stereo, maxaveragebitrate.", "Support for multiple frame sizes and redundant encoding."],
+    "ops": "The most common Opus interop issue is sample-rate/channel mismatch in rtpmap (48000/2 is the safe default)."
+  },
+  {
+    "n": 7616, "year": 2015, "cat": "Security", "title": "HTTP Digest Access Authentication",
+    "why": "SIP reuses HTTP Digest for REGISTER and request authentication; this is the updated algorithm spec.",
+    "key": ["Nonce, cnonce, qop=auth, response MD5 computation.", "Adds SHA-256, SHA-256-sess and UTF-8 username support.", "Replay protection via nonce-count."],
+    "ops": "If REGISTER returns 401 and the phone never retries, compare algorithm/qop support. Legacy devices often only do MD5."
+  },
+  {
+    "n": 7742, "year": 2016, "cat": "WebRTC & Transport", "title": "WebRTC Video Processing and Codec Requirements",
+    "why": "Defines codec and video-processing requirements that WebRTC implementations should meet.",
+    "key": ["Video codec requirements and interoperability profiles.", "Guidance on resolution, frame rate and quality trade-offs.", "Relevant when bridging WebRTC video into SIP video calls."],
+    "ops": "For LiveKit/SIP gateways, expect VP8/H.264 for WebRTC vs H.264 for SIP; transcoding may be required."
+  },
+  {
+    "n": 8446, "year": 2018, "cat": "Security", "title": "The Transport Layer Security (TLS) Protocol Version 1.3",
+    "why": "Current TLS version used for SIPS signalling and HTTPS API/websocket security.",
+    "key": ["1-RTT handshake, encrypted extensions, removal of legacy ciphers.", "Improved forward secrecy and downgrade protection.", "0-RTT has replay risks."],
+    "ops": "TLS 1.3 changes cipher/signature configuration and certificate verification behaviour — test with s_client and old endpoints separately."
+  },
+  {
+    "n": 8866, "year": 2021, "cat": "Media & Codecs", "title": "SDP: Session Description Protocol",
+    "why": "The current SDP specification, obsoleting RFC 4566 with clarifications and modern transport details.",
+    "key": ["Same line model with clarified semantics and error handling.", "Modern transport protocol definitions, bundling references and IANA rules.", "k= line is obsolete and MUST NOT be used."],
+    "ops": "Quote RFC 8866 in new designs; expect most deployed code and documentation to still say RFC 4566."
+  }
+]

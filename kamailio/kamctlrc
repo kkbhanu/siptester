@@ -1,0 +1,21 @@
+# Kamailio control tools configuration for the Docker demo stack.
+# The daemon itself is configured by kamailio.cfg; this file makes
+# kamctl/kamdbctl/kamcmd usable inside the container.
+
+SIP_DOMAIN=voip.local
+
+DBENGINE=MYSQL
+DBHOST=mysql
+DBPORT=3306
+DBNAME=kamailio
+DBRWUSER=voip
+DBRWPW=voippass
+DBROUSER=voip
+DBROPW=voippass
+
+CHARSET=utf8mb4
+STORE_PLAINTEXT_PW=1
+
+INSTALL_EXTRA_TABLES=no
+INSTALL_PRESENCE_TABLES=no
+INSTALL_DBUID_TABLES=no

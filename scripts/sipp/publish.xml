@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+<!-- PUBLISH presence state with SIP-ETag handling (teaching scenario). -->
+<scenario name="Presence PUBLISH">
+
+  <send retrans="500">
+    <![CDATA[
+      PUBLISH sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: sipp <sip:sipp@[local_ip]:[local_port]>;tag=[pid]SIPpTag00[call_number]
+      To: <sip:[service]@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 1 PUBLISH
+      Contact: sip:sipp@[local_ip]:[local_port]
+      Event: presence
+      Expires: 3600
+      Content-Type: application/pidf+xml
+      Content-Length: [len]
+
+      <?xml version="1.0" encoding="UTF-8"?>
+      <presence xmlns="urn:ietf:params:xml:ns:pidf" entity="sip:[service]@example.com">
+        <tuple id="sipp1">
+          <status><basic>open</basic><note>Lab publisher</note></status>
+        </tuple>
+      </presence>
+    ]]>
+  </send>
+
+  <recv response="200" auth="true" optional="true">
+    <action>
+      <ereg regexp="SIP-ETag: ([^[:space:]]+)" search_in="hdr" header="SIP-ETag:" assign_to="1,etag" />
+    </action>
+  </recv>
+
+  <recv response="401" auth="true" next="1" />
+  <send retrans="500" start_txn="authenticate">
+    <![CDATA[
+      PUBLISH sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: sipp <sip:sipp@[local_ip]:[local_port]>;tag=[pid]SIPpTag00[call_number]
+      To: <sip:[service]@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 2 PUBLISH
+      [authentication username=sipp password=test123]
+      Event: presence
+      Expires: 3600
+      Content-Type: application/pidf+xml
+      Content-Length: [len]
+
+      <?xml version="1.0" encoding="UTF-8"?>
+      <presence xmlns="urn:ietf:params:xml:ns:pidf" entity="sip:[service]@example.com">
+        <tuple id="sipp1"><status><basic>open</basic></status></tuple>
+      </presence>
+    ]]>
+  </send>
+  <recv response="200" />
+
+  <label id="1" />
+  <TimeWaitMilliSec value="2000" />
+
+  <!-- Withdraw the publication (Expires: 0) -->
+  <send>
+    <![CDATA[
+      PUBLISH sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: sipp <sip:sipp@[local_ip]:[local_port]>;tag=[pid]SIPpTag00[call_number]
+      To: <sip:[service]@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 3 PUBLISH
+      Event: presence
+      Expires: 0
+      Content-Length: 0
+    ]]>
+  </send>
+  <recv response="200" optional="true" />
+
+  <ResponseTimeRepartition value="10, 20, 30, 40, 50, 100, 200" />
+  <CallLengthRepartition value="10, 50, 100, 500, 1000, 5000" />
+</scenario>

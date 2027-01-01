@@ -1,0 +1,185 @@
+[
+  {
+    "id": "register",
+    "title": "REGISTER with Digest authentication",
+    "participants": ["Alice (UAC)", "Proxy / Registrar"],
+    "messages": [
+      {"from":0,"to":1,"label":"REGISTER (no credentials)","type":"request"},
+      {"from":1,"to":0,"label":"401 Unauthorized · realm, nonce, qop","type":"response"},
+      {"from":0,"to":1,"label":"REGISTER + Authorization","type":"request"},
+      {"from":1,"to":0,"label":"200 OK · Contact, Expires=3600","type":"response"},
+      {"from":0,"to":0,"label":"Binding AoR → Contact stored","type":"note"}
+    ]
+  },
+  {
+    "id": "basic-call",
+    "title": "Basic SIP call: INVITE → 200 → ACK → BYE",
+    "participants": ["Alice", "Proxy", "Bob"],
+    "messages": [
+      {"from":0,"to":1,"label":"INVITE · SDP offer (PCMU, telephone-event)","type":"request"},
+      {"from":1,"to":0,"label":"100 Trying","type":"response"},
+      {"from":1,"to":2,"label":"INVITE · Record-Route added","type":"request"},
+      {"from":2,"to":1,"label":"180 Ringing · To tag → early dialog","type":"response"},
+      {"from":1,"to":0,"label":"180 Ringing","type":"response"},
+      {"from":2,"to":1,"label":"200 OK · SDP answer (port 5004)","type":"response"},
+      {"from":1,"to":0,"label":"200 OK · SDP answer","type":"response"},
+      {"from":0,"to":2,"label":"ACK · new branch, same CSeq","type":"request"},
+      {"from":0,"to":0,"label":"RTP / RTCP audio flows both ways","type":"media"},
+      {"from":2,"to":0,"label":"BYE · Reason: SIP;cause=200","type":"request"},
+      {"from":0,"to":2,"label":"200 OK (BYE)","type":"response"}
+    ]
+  },
+  {
+    "id": "early-media-prack",
+    "title": "Early media with reliable 183 and PRACK",
+    "participants": ["Alice", "Bob"],
+    "messages": [
+      {"from":0,"to":1,"label":"INVITE · SDP offer #1","type":"request"},
+      {"from":1,"to":0,"label":"183 Session Progress · Require: 100rel · RSeq: 1","type":"response"},
+      {"from":0,"to":1,"label":"PRACK · RAck: 1 1 INVITE","type":"request"},
+      {"from":1,"to":0,"label":"200 OK (PRACK)","type":"response"},
+      {"from":0,"to":0,"label":"Early media RTP (ringback / announcement)","type":"media"},
+      {"from":1,"to":0,"label":"180 Ringing","type":"response"},
+      {"from":1,"to":0,"label":"200 OK (INVITE) · SDP answer","type":"response"},
+      {"from":0,"to":1,"label":"ACK","type":"request"}
+    ]
+  },
+  {
+    "id": "cancel",
+    "title": "CANCEL stops a pending INVITE transaction",
+    "participants": ["Alice", "Proxy", "Bob"],
+    "messages": [
+      {"from":0,"to":1,"label":"INVITE","type":"request"},
+      {"from":1,"to":0,"label":"100 Trying","type":"response"},
+      {"from":1,"to":2,"label":"INVITE","type":"request"},
+      {"from":0,"to":1,"label":"CANCEL · same branch as INVITE","type":"request"},
+      {"from":1,"to":0,"label":"200 OK (CANCEL)","type":"response"},
+      {"from":2,"to":0,"label":"487 Request Terminated (INVITE)","type":"response"},
+      {"from":0,"to":2,"label":"ACK (487)","type":"request"}
+    ]
+  },
+  {
+    "id": "subscribe-notify",
+    "title": "SUBSCRIBE / NOTIFY — presence event package",
+    "participants": ["Watcher", "Presence Server"],
+    "messages": [
+      {"from":0,"to":1,"label":"SUBSCRIBE · Event: presence · Expires: 3600","type":"request"},
+      {"from":1,"to":0,"label":"200 OK","type":"response"},
+      {"from":1,"to":0,"label":"NOTIFY · Subscription-State: active · PIDF","type":"response"},
+      {"from":0,"to":1,"label":"200 OK (NOTIFY)","type":"request"},
+      {"from":1,"to":0,"label":"NOTIFY · terminated;reason=timeout","type":"response"},
+      {"from":0,"to":1,"label":"200 OK (NOTIFY)","type":"request"}
+    ]
+  },
+  {
+    "id": "publish",
+    "title": "PUBLISH with SIP-ETag state updates",
+    "participants": ["Publisher (Alice)", "Presence Server"],
+    "messages": [
+      {"from":0,"to":1,"label":"PUBLISH · PIDF + note · Expires: 3600","type":"request"},
+      {"from":1,"to":0,"label":"200 OK · SIP-ETag: abc123","type":"response"},
+      {"from":0,"to":1,"label":"PUBLISH · SIP-If-Match: abc123 (update)","type":"request"},
+      {"from":1,"to":0,"label":"200 OK · SIP-ETag: def456","type":"response"},
+      {"from":0,"to":1,"label":"PUBLISH · SIP-If-Match: def456 · Expires: 0","type":"request"},
+      {"from":1,"to":0,"label":"200 OK · state withdrawn","type":"response"}
+    ]
+  },
+  {
+    "id": "refer-transfer",
+    "title": "REFER call transfer with NOTIFY progress",
+    "participants": ["Alice", "Bob (transferee)", "Carol (target)"],
+    "messages": [
+      {"from":0,"to":1,"label":"[existing call Alice ↔ Bob]","type":"note"},
+      {"from":0,"to":1,"label":"REFER · Refer-To: carol@example.com","type":"request"},
+      {"from":1,"to":0,"label":"202 Accepted","type":"response"},
+      {"from":1,"to":0,"label":"NOTIFY · Event: refer · trying","type":"response"},
+      {"from":0,"to":1,"label":"200 OK (NOTIFY)","type":"request"},
+      {"from":1,"to":2,"label":"INVITE · Replaces: original dialog","type":"request"},
+      {"from":2,"to":1,"label":"200 OK","type":"response"},
+      {"from":1,"to":2,"label":"ACK","type":"request"},
+      {"from":1,"to":0,"label":"NOTIFY · Event: refer · complete","type":"response"},
+      {"from":0,"to":1,"label":"200 OK (NOTIFY)","type":"request"}
+    ]
+  },
+  {
+    "id": "info-dtmf",
+    "title": "INFO — application data inside an INVITE dialog",
+    "participants": ["Alice", "Bob"],
+    "messages": [
+      {"from":0,"to":1,"label":"INVITE + Recv-Info: dtmf-relay","type":"request"},
+      {"from":1,"to":0,"label":"200 OK + Recv-Info: dtmf-relay","type":"response"},
+      {"from":0,"to":1,"label":"INFO · Info-Package: dtmf-relay · Signal=5","type":"request"},
+      {"from":1,"to":0,"label":"200 OK (INFO)","type":"response"},
+      {"from":0,"to":1,"label":"INFO · Info-Package: unknown-package","type":"request"},
+      {"from":1,"to":0,"label":"469 Bad Info Package · Recv-Info: dtmf-relay","type":"response"}
+    ]
+  },
+  {
+    "id": "message",
+    "title": "MESSAGE — page-mode IM / SMS, no dialog",
+    "participants": ["Alice", "Proxy", "Bob"],
+    "messages": [
+      {"from":0,"to":1,"label":"MESSAGE · text/plain \"Hello Bob\"","type":"request"},
+      {"from":1,"to":2,"label":"MESSAGE · text/plain","type":"request"},
+      {"from":2,"to":1,"label":"200 OK","type":"response"},
+      {"from":1,"to":0,"label":"200 OK","type":"response"},
+      {"from":0,"to":0,"label":"No dialog, no SDP, no media session","type":"note"}
+    ]
+  },
+  {
+    "id": "update",
+    "title": "UPDATE changes SDP before the final answer",
+    "participants": ["Alice", "Bob"],
+    "messages": [
+      {"from":0,"to":1,"label":"INVITE · SDP offer #1","type":"request"},
+      {"from":1,"to":0,"label":"183 · SDP answer #1 · Require: 100rel","type":"response"},
+      {"from":0,"to":1,"label":"PRACK","type":"request"},
+      {"from":0,"to":1,"label":"UPDATE · SDP offer #2 (Opus)","type":"request"},
+      {"from":1,"to":0,"label":"200 OK (UPDATE) · SDP answer #2","type":"response"},
+      {"from":1,"to":0,"label":"200 OK (INVITE)","type":"response"},
+      {"from":0,"to":1,"label":"ACK","type":"request"}
+    ]
+  },
+  {
+    "id": "session-timer",
+    "title": "Session timer refresher (RFC 4028)",
+    "participants": ["Alice (refresher)", "Bob"],
+    "messages": [
+      {"from":0,"to":0,"label":"Established call · Session-Expires: 1800","type":"note"},
+      {"from":0,"to":1,"label":"re-INVITE · Session-Expires: 1800","type":"request"},
+      {"from":1,"to":0,"label":"200 OK · Session-Expires: 1800","type":"response"},
+      {"from":0,"to":1,"label":"ACK","type":"request"},
+      {"from":0,"to":0,"label":"No refresh before expiry → both send BYE","type":"note"}
+    ]
+  },
+  {
+    "id": "dispatcher-failover",
+    "title": "Kamailio dispatcher failover to a second media server",
+    "participants": ["Caller", "Kamailio", "FS-01", "FS-02"],
+    "messages": [
+      {"from":1,"to":2,"label":"OPTIONS probe every 30s","type":"request"},
+      {"from":2,"to":1,"label":"FS-01 down → marked inactive","type":"response"},
+      {"from":0,"to":1,"label":"INVITE","type":"request"},
+      {"from":1,"to":1,"label":"ds_select_dst(group 1, hash Call-ID)","type":"note"},
+      {"from":1,"to":3,"label":"INVITE → FS-02 (active)","type":"request"},
+      {"from":3,"to":1,"label":"200 OK + SDP answer","type":"response"},
+      {"from":1,"to":0,"label":"200 OK","type":"response"},
+      {"from":0,"to":3,"label":"ACK","type":"request"}
+    ]
+  },
+  {
+    "id": "rtp-path",
+    "title": "RTP media path: ICE, DTLS-SRTP, RTCP feedback",
+    "participants": ["WebRTC client", "NAT / TURN", "SIP gateway", "RTPengine"],
+    "messages": [
+      {"from":0,"to":1,"label":"STUN binding request → srflx candidate","type":"media"},
+      {"from":1,"to":0,"label":"STUN binding success","type":"media"},
+      {"from":0,"to":2,"label":"INVITE · SDP with a=candidate + a=fingerprint","type":"request"},
+      {"from":2,"to":3,"label":"rtpengine_manage() rewrites SDP / anchors media","type":"note"},
+      {"from":0,"to":2,"label":"DTLS handshake over selected candidate pair","type":"media"},
+      {"from":0,"to":2,"label":"SRTP audio (Opus, PT=111)","type":"media"},
+      {"from":2,"to":0,"label":"SRTP audio + RTCP RR / FIR / PLI","type":"media"},
+      {"from":2,"to":3,"label":"RTP stats → CDR MOS / QoS record","type":"note"}
+    ]
+  }
+]

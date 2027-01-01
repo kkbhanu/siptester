@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoIP Operations Portal</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1017'/%3E%3Cpath d='M9 22c5-1 9-6 11-13l3 1c-2 8-7 13-13 14z' fill='%2339d0c4'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span></span><span></span><span></span></div>
+      <div>
+        <div class="brand-name">VoIP Ops</div>
+        <div class="brand-sub">Operations Portal</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Overview</span>
+      </button>
+      <button class="nav-item" data-view="flows">
+        <svg viewBox="0 0 24 24"><path d="M4 8h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12"/><path d="M7 5l-3 3 3 3"/><path d="M17 16l3 3-3 3"/></svg>
+        <span>SIP Flows</span>
+      </button>
+      <button class="nav-item" data-view="load">
+        <svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-4"/><circle cx="12" cy="15" r="1.6"/><path d="M3 19h18"/></svg>
+        <span>Load Test</span>
+      </button>
+      <button class="nav-item" data-view="security">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.8 8.2-7 10-4.2-1.8-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Security</span>
+      </button>
+      <button class="nav-item" data-view="pcap">
+        <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>
+        <span>PCAP Analysis</span>
+      </button>
+      <button class="nav-item" data-view="capture">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9"/><path d="M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/></svg>
+        <span>Live Capture</span>
+      </button>
+      <button class="nav-item" data-view="freeswitch">
+        <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+        <span>FreeSWITCH</span>
+      </button>
+      <button class="nav-item" data-view="kamailio">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+        <span>Kamailio</span>
+      </button>
+      <button class="nav-item" data-view="ha">
+        <svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg>
+        <span>HA Failover</span>
+      </button>
+      <button class="nav-item" data-view="admin">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span>Audit &amp; Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="pill" id="labPill"><i class="dot"></i><span>Lab unknown</span></div>
+      <div class="build-info" id="buildInfo">v1.0.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">Overview</h1>
+        <p id="viewSub" class="sub">Self-hosted SIP operations, testing and diagnostics.</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="clock mono" id="clock">--:--:--</span>
+        <button class="btn ghost" id="refreshBtn" title="Reload portal state">Refresh</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <!-- ============================== OVERVIEW ============================== -->
+    <section class="view active" id="view-overview">
+      <div class="hero panel">
+        <div class="hero-copy">
+          <span class="tag">Offline-first · Python stdlib</span>
+          <h2>Everything you need to operate and break a SIP platform — safely.</h2>
+          <p>Run SIP flows, generate load, scan for weaknesses, decode PCAPs, capture live HEP/RTP,
+          debug FreeSWITCH and Kamailio, and prove HA failover. All from one local portal.</p>
+          <div class="hero-actions">
+            <button class="btn primary" data-goto="flows">Run a SIP flow</button>
+            <button class="btn" data-goto="pcap">Analyse a capture</button>
+            <button class="btn ghost" data-action="bootstrap-lab">Start lab + demo capture</button>
+          </div>
+        </div>
+        <div class="hero-orbit" aria-hidden="true">
+          <div class="orbit-ring"></div>
+          <div class="orbit-core">SIP</div>
+          <div class="orbit-node n1">INVITE</div>
+          <div class="orbit-node n2">RTP</div>
+          <div class="orbit-node n3">HA</div>
+        </div>
+      </div>
+
+      <div class="cards four">
+        <div class="card stat">
+          <div class="stat-label">Portal</div>
+          <div class="stat-value" id="ovUptime">—</div>
+          <div class="stat-foot mono" id="ovHost">—</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">SIP lab</div>
+          <div class="stat-value"><span id="ovLab">—</span></div>
+          <div class="stat-foot mono" id="ovLabPort">—</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">Jobs running</div>
+          <div class="stat-value" id="ovRunning">0</div>
+          <div class="stat-foot" id="ovJobStats">—</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">API protection</div>
+          <div class="stat-value" id="ovToken">—</div>
+          <div class="stat-foot">Scope guard enforced on all active tests</div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Built-in lab</h3>
+            <div class="btn-row">
+              <button class="btn small" id="labStartBtn">Start</button>
+              <button class="btn small ghost" id="labStopBtn">Stop</button>
+            </div>
+          </div>
+          <div class="lab-grid">
+            <div><span class="k">UDP / TCP</span><b class="mono" id="labAddr">—</b></div>
+            <div><span class="k">Realm</span><b class="mono" id="labRealm">—</b></div>
+            <div><span class="k">Auth</span><b id="labAuth">—</b></div>
+            <div><span class="k">Users</span><b class="mono" id="labUsers">—</b></div>
+            <div><span class="k">Registrations</span><b id="labRegs">—</b></div>
+            <div><span class="k">Dialogs</span><b id="labDialogs">—</b></div>
+          </div>
+          <p class="hint">The lab is a real SIP registrar/UAS with digest auth, RTP echo, SUBSCRIBE/NOTIFY
+          and OPTIONS. Point flows and load tests at <code>127.0.0.1:5060</code>.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Capabilities</h3><span class="muted small">auto-detected</span></div>
+          <div id="capFlags" class="flags"></div>
+          <div class="panel-sub">External tools</div>
+          <div id="capTools" class="tool-chips"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Recent jobs</h3>
+          <button class="btn small ghost" data-goto="admin">View all</button></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Job</th><th>Kind</th><th>Status</th><th>Progress</th><th>Created</th><th></th></tr></thead>
+            <tbody id="recentJobs"><tr><td colspan="6" class="empty">No jobs yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FLOWS ================================ -->
+    <section class="view" id="view-flows">
+      <div class="grid side">
+        <form class="panel form" id="flowForm">
+          <div class="panel-head"><h3>SIP flow</h3>
+            <button type="button" class="btn small ghost" data-action="flow-lab">Use lab</button></div>
+          <div class="row">
+            <label>Flow
+              <select name="flow" id="flow">
+                <option value="options">OPTIONS (ping)</option>
+                <option value="register">REGISTER (digest)</option>
+                <option value="invite" selected>INVITE → RTP → BYE</option>
+                <option value="cancel">INVITE + CANCEL</option>
+                <option value="subscribe">SUBSCRIBE / NOTIFY</option>
+                <option value="publish">PUBLISH</option>
+                <option value="message">MESSAGE</option>
+                <option value="refer">REFER</option>
+                <option value="info">INFO</option>
+                <option value="update">UPDATE</option>
+                <option value="raw">Raw request</option>
+              </select>
+            </label>
+            <label>Transport
+              <select name="transport" id="flowTransport">
+                <option value="udp">UDP</option><option value="tcp">TCP</option><option value="tls">TLS</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Host <input name="host" id="flowHost" value="127.0.0.1" spellcheck="false"></label>
+            <label>Port <input name="port" id="flowPort" type="number" value="5060" min="1" max="65535"></label>
+          </div>
+          <div class="row">
+            <label>From URI <input name="from" id="flowFrom" value="sip:alice@voip.lab" spellcheck="false"></label>
+            <label>To URI <input name="to" id="flowTo" value="sip:ivr@voip.lab" spellcheck="false"></label>
+          </div>
+          <div class="row three">
+            <label>Username <input name="username" id="flowUser" value="alice" spellcheck="false"></label>
+            <label>Password <input name="password" id="flowPass" type="password" value="secret"></label>
+            <label>Domain <input name="domain" id="flowDomain" value="voip.lab" spellcheck="false"></label>
+          </div>
+          <div class="row three">
+            <label>Expires (s) <input name="expires" id="flowExpires" type="number" value="300" min="0"></label>
+            <label>Call duration (s) <input name="call_duration" id="flowDuration" type="number" value="2" min="0" step="0.5"></label>
+            <label class="check-line"><input type="checkbox" id="flowRtp" checked> Send RTP</label>
+          </div>
+          <div class="row">
+            <label>Event package <input name="event" id="flowEvent" value="presence" spellcheck="false"></label>
+            <label>Body <input name="body" id="flowBody" placeholder="MESSAGE / PUBLISH body"></label>
+          </div>
+          <label class="tls-line hidden" id="flowTlsLine"><input type="checkbox" id="flowTls"> Verify TLS certificate</label>
+          <div class="hidden" id="flowRawWrap">
+            <label>Raw SIP request
+              <textarea id="flowRaw" rows="8" spellcheck="false" placeholder="OPTIONS sip:127.0.0.1 SIP/2.0&#10;Via: ...&#10;Content-Length: 0&#10;&#10;"></textarea>
+            </label>
+          </div>
+          <div class="btn-row end">
+            <button type="button" class="btn ghost" data-action="flow-cancel">Cancel</button>
+            <button type="submit" class="btn primary" id="flowRun">Execute flow</button>
+          </div>
+          <p class="hint">All flows run server-side with a full SIP transcript. Active tests obey the
+          target scope in Settings.</p>
+        </form>
+
+        <div class="panel console-panel">
+          <div class="panel-head"><h3>Live transcript</h3>
+            <span class="status-chip" id="flowStatus">idle</span></div>
+          <div class="progress"><div class="bar" id="flowProgress"></div></div>
+          <div class="console" id="flowLog"></div>
+          <div id="flowResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== LOAD ================================= -->
+    <section class="view" id="view-load">
+      <div class="grid side">
+        <form class="panel form" id="loadForm">
+          <div class="panel-head"><h3>Load test</h3>
+            <button type="button" class="btn small ghost" data-action="load-lab">Use lab</button></div>
+          <div class="row">
+            <label>Scenario
+              <select id="loadScenario">
+                <option value="options">OPTIONS</option>
+                <option value="register">REGISTER</option>
+                <option value="invite">INVITE + RTP</option>
+                <option value="subscribe">SUBSCRIBE</option>
+                <option value="message">MESSAGE</option>
+                <option value="publish">PUBLISH</option>
+              </select>
+            </label>
+            <label>Transport
+              <select id="loadTransport"><option value="udp">UDP</option><option value="tcp">TCP</option><option value="tls">TLS</option></select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Host <input id="loadHost" value="127.0.0.1" spellcheck="false"></label>
+            <label>Port <input id="loadPort" type="number" value="5060" min="1" max="65535"></label>
+          </div>
+          <div class="row three">
+            <label>Rate (cps) <input id="loadRate" type="number" value="10" min="0.1" step="0.1"></label>
+            <label>Duration (s) <input id="loadDuration" type="number" value="15" min="1"></label>
+            <label>Concurrency <input id="loadConcurrency" type="number" value="10" min="1"></label>
+          </div>
+          <div class="row three">
+            <label>Ramp (s) <input id="loadRamp" type="number" value="0" min="0"></label>
+            <label>Call duration (s) <input id="loadCallDuration" type="number" value="1" min="0" step="0.5"></label>
+            <label class="check-line"><input type="checkbox" id="loadRtp" checked> RTP</label>
+          </div>
+          <div class="row three">
+            <label>Username <input id="loadUser" value="alice" spellcheck="false"></label>
+            <label>Password <input id="loadPass" type="password" value="secret"></label>
+            <label>Domain <input id="loadDomain" value="voip.lab" spellcheck="false"></label>
+          </div>
+          <div class="row">
+            <label class="check-line"><input type="checkbox" id="loadUnique"> Unique users</label>
+            <label>User prefix <input id="loadPrefix" value="load" spellcheck="false"></label>
+          </div>
+          <label class="check-line danger-line"><input type="checkbox" id="loadAck">
+            Acknowledge high-rate test (required above the safety pps cap)</label>
+          <div class="btn-row end">
+            <button type="button" class="btn ghost" data-action="load-cancel">Cancel</button>
+            <button type="submit" class="btn primary" id="loadRun">Start load test</button>
+          </div>
+        </form>
+
+        <div class="panel console-panel">
+          <div class="panel-head"><h3>Live metrics</h3>
+            <span class="status-chip" id="loadStatus">idle</span></div>
+          <div class="progress"><div class="bar" id="loadProgress"></div></div>
+          <div class="metric-grid">
+            <div class="metric"><span>Attempted</span><b id="lmAttempted">0</b></div>
+            <div class="metric"><span>Completed</span><b id="lmCompleted">0</b></div>
+            <div class="metric"><span>Succeeded</span><b id="lmSucceeded" class="ok">0</b></div>
+            <div class="metric"><span>Failed</span><b id="lmFailed" class="bad">0</b></div>
+            <div class="metric"><span>Active</span><b id="lmActive">0</b></div>
+            <div class="metric"><span>CPS</span><b id="lmCps">0</b></div>
+          </div>
+          <div class="metric-grid lat">
+            <div class="metric"><span>p50</span><b id="lmP50">—</b></div>
+            <div class="metric"><span>p90</span><b id="lmP90">—</b></div>
+            <div class="metric"><span>p95</span><b id="lmP95">—</b></div>
+            <div class="metric"><span>p99</span><b id="lmP99">—</b></div>
+          </div>
+          <div class="chart-wrap"><canvas id="loadChart" height="150"></canvas></div>
+          <div id="lmCodes" class="codes"></div>
+          <div class="console compact" id="loadLog"></div>
+          <div id="loadResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== SECURITY ============================= -->
+    <section class="view" id="view-security">
+      <div class="grid side">
+        <form class="panel form" id="secForm">
+          <div class="panel-head"><h3>Security assessment</h3></div>
+          <div class="row">
+            <label>Host <input id="secHost" value="127.0.0.1" spellcheck="false"></label>
+            <label>Port <input id="secPort" type="number" value="5060" min="1" max="65535"></label>
+            <label>Transport
+              <select id="secTransport"><option value="udp">UDP</option><option value="tcp">TCP</option><option value="tls">TLS</option></select>
+            </label>
+          </div>
+          <div class="row">
+            <label>TLS port <input id="secTlsPort" type="number" value="5061" min="1" max="65535"></label>
+            <label>Username for probes <input id="secUser" value="alice" spellcheck="false"></label>
+          </div>
+          <fieldset class="checks">
+            <legend>Checks</legend>
+            <label><input type="checkbox" class="sec-check" value="auth" checked> Auth enforcement</label>
+            <label><input type="checkbox" class="sec-check" value="methods" checked> Method fingerprint</label>
+            <label><input type="checkbox" class="sec-check" value="tls" checked> TLS posture</label>
+            <label><input type="checkbox" class="sec-check" value="ports" checked> Port reachability</label>
+            <label><input type="checkbox" class="sec-check" value="relay" checked> Relay heuristic</label>
+            <label><input type="checkbox" class="sec-check" value="credential-probe"> Credential probe</label>
+            <label><input type="checkbox" class="sec-check" value="resilience"> Resilience flood</label>
+          </fieldset>
+          <div class="row three">
+            <label>Flood rate (pps) <input id="secFloodRate" type="number" value="20" min="1" max="50"></label>
+            <label>Flood duration (s) <input id="secFloodDuration" type="number" value="5" min="2" max="20"></label>
+            <label>Flood workers <input id="secFloodConcurrency" type="number" value="8" min="1" max="20"></label>
+          </div>
+          <label>Credential wordlist (comma or newline separated)
+            <textarea id="secWordlist" rows="3" spellcheck="false">123456, password, secret, admin, sip, voip, test, letmein, changeme, alice</textarea>
+          </label>
+          <label class="check-line danger-line"><input type="checkbox" id="secConfirm">
+            I confirm I am authorized for the aggressive checks</label>
+          <div class="btn-row end">
+            <button type="button" class="btn ghost" data-action="sec-cancel">Cancel</button>
+            <button type="submit" class="btn primary" id="secRun">Run assessment</button>
+          </div>
+          <p class="hint">Checks are bounded. Credential probing never stores the password and is
+          rate-limited. Only use against systems you own or are explicitly permitted to test.</p>
+        </form>
+
+        <div class="panel console-panel">
+          <div class="panel-head"><h3>Findings</h3>
+            <span class="status-chip" id="secStatus">idle</span></div>
+          <div class="progress"><div class="bar" id="secProgress"></div></div>
+          <div class="console compact" id="secLog"></div>
+          <div id="secResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== PCAP ================================= -->
+    <section class="view" id="view-pcap">
+      <div class="panel">
+        <div class="panel-head"><h3>Capture analysis</h3>
+          <span class="status-chip" id="pcapStatus">idle</span></div>
+        <div class="upload-row">
+          <label class="dropzone" id="pcapDrop">
+            <input type="file" id="pcapFile" accept=".pcap,.pcapng,.cap,.pcap.gz" hidden>
+            <b>Choose a PCAP / PCAPNG file</b>
+            <span>Ethernet, Linux SLL, loopback and raw IP · TCP reassembly · SIP + RTP analysis</span>
+          </label>
+          <div class="btn-col">
+            <button class="btn primary" id="pcapAnalyzeBtn" disabled>Analyse upload</button>
+            <button class="btn" data-action="pcap-sample">Analyse generated sample</button>
+          </div>
+        </div>
+        <div class="progress"><div class="bar" id="pcapProgress"></div></div>
+        <div class="console compact" id="pcapLog"></div>
+      </div>
+      <div id="pcapResult" class="result wide"></div>
+    </section>
+
+    <!-- ============================== CAPTURE ============================== -->
+    <section class="view" id="view-capture">
+      <div class="grid side">
+        <div class="panel form">
+          <div class="panel-head"><h3>Live capture</h3>
+            <span class="status-chip" id="capStatus">stopped</span></div>
+          <div class="row">
+            <label>Mode
+              <select id="capMode">
+                <option value="hep">HEP v3 (port 9060)</option>
+                <option value="mirror">Plain UDP mirror (9062)</option>
+              </select>
+            </label>
+            <label>Port <input id="capPort" type="number" value="9060" min="1" max="65535"></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="capStart">Start</button>
+            <button class="btn ghost" id="capStop">Stop</button>
+            <button class="btn ghost" data-action="cap-reset">Reset</button>
+          </div>
+          <div class="lab-grid" id="capCounts">
+            <div><span class="k">SIP</span><b id="ccSip">0</b></div>
+            <div><span class="k">RTP</span><b id="ccRtp">0</b></div>
+            <div><span class="k">Datagrams</span><b id="ccDatagrams">0</b></div>
+            <div><span class="k">Errors</span><b id="ccErrors">0</b></div>
+          </div>
+          <div class="panel-sub">Point your stack at the portal</div>
+          <div class="accordion" id="capSnippets"></div>
+        </div>
+        <div class="panel console-panel">
+          <div class="panel-head"><h3>Live messages</h3>
+            <span class="muted small" id="capFeedState">idle</span></div>
+          <div class="table-wrap tall">
+            <table class="table compact">
+              <thead><tr><th>Time</th><th>Flow</th><th>Kind</th><th>Method / Status</th><th>Call-ID</th><th>Summary</th></tr></thead>
+              <tbody id="capTable"><tr><td colspan="6" class="empty">No messages captured yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FREESWITCH ========================== -->
+    <section class="view" id="view-freeswitch">
+      <div class="grid two">
+        <div class="panel form">
+          <div class="panel-head"><h3>FreeSWITCH ESL</h3>
+            <span class="status-chip" id="fsStatus">not tested</span></div>
+          <div class="row three">
+            <label>Host <input id="fsHost" value="127.0.0.1" spellcheck="false"></label>
+            <label>ESL port <input id="fsPort" type="number" value="8021" min="1" max="65535"></label>
+            <label>Password <input id="fsPassword" type="password" placeholder="ClueCon"></label>
+          </div>
+          <label>Custom allow-list prefixes (comma separated)
+            <input id="fsAllow" placeholder="e.g. sofia_contact" spellcheck="false"></label>
+          <div class="btn-row"><button class="btn" id="fsTestBtn">Test connection</button></div>
+          <div class="panel-sub">Command console (allow-listed read-only commands)</div>
+          <div class="row">
+            <label>Command <input id="fsCmd" value="status" spellcheck="false" placeholder="status / sofia status / show channels"></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="fsExecBtn">Execute</button>
+            <button class="btn ghost" data-action="fs-quick" data-cmd="sofia status">sofia status</button>
+            <button class="btn ghost" data-action="fs-quick" data-cmd="show channels">show channels</button>
+            <button class="btn ghost" data-action="fs-quick" data-cmd="show registrations">show registrations</button>
+          </div>
+          <p class="hint">Call-affecting commands (originate, transfer, uuid_kill, bgapi…) are blocked by
+          design. Empty password falls back to <code>ClueCon</code>.</p>
+        </div>
+        <div class="panel console-panel">
+          <div class="panel-head"><h3>ESL output</h3></div>
+          <pre class="output" id="fsOutput">No output yet.</pre>
+          <div class="console compact" id="fsLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== KAMAILIO ============================= -->
+    <section class="view" id="view-kamailio">
+      <div class="grid two">
+        <div class="panel form">
+          <div class="panel-head"><h3>Kamailio control</h3>
+            <span class="status-chip" id="kamStatus">not tested</span></div>
+          <div class="row">
+            <label>kamcmd binary <input id="kamPath" value="kamcmd" spellcheck="false"></label>
+            <label>Server (host:port) <input id="kamServer" value="127.0.0.1:2046" spellcheck="false"></label>
+          </div>
+          <label>Custom allow-list prefixes (comma separated)
+            <input id="kamAllow" placeholder="e.g. mymod.status" spellcheck="false"></label>
+          <div class="btn-row"><button class="btn" id="kamTestBtn">Test connection</button></div>
+          <div class="panel-sub">Command console</div>
+          <div class="row">
+            <label>Command <input id="kamCmd" value="core.uptime" spellcheck="false" placeholder="core.uptime / stats.get_statistics"></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="kamExecBtn">Execute</button>
+            <button class="btn ghost" data-action="kam-quick" data-cmd="core.uptime">core.uptime</button>
+            <button class="btn ghost" data-action="kam-quick" data-cmd="dispatcher.list">dispatcher.list</button>
+            <button class="btn ghost" data-action="kam-quick" data-cmd="tm.stats">tm.stats</button>
+            <button class="btn ghost" data-action="kam-quick" data-cmd="sl.stats">sl.stats</button>
+          </div>
+          <p class="hint">Commands are split without a shell and restricted to an allow-list of module
+          roots. Configure the RPC server if kamcmd is not on PATH.</p>
+        </div>
+        <div class="panel console-panel">
+          <div class="panel-head"><h3>kamcmd output</h3></div>
+          <pre class="output" id="kamOutput">No output yet.</pre>
+          <div class="console compact" id="kamLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HA =================================== -->
+    <section class="view" id="view-ha">
+      <div class="grid two">
+        <div class="panel">
+          <div class="panel-head"><h3>Mock HA pair</h3>
+            <span class="status-chip" id="haStatus">stopped</span></div>
+          <div class="row">
+            <label>Base port <input id="haBasePort" type="number" value="5090" min="1024" max="65000"></label>
+            <div class="btn-row">
+              <button class="btn primary" id="haStart">Start mocks</button>
+              <button class="btn ghost" id="haStop">Stop</button>
+            </div>
+          </div>
+          <div id="haMockState" class="ha-targets"></div>
+          <div class="panel-sub">Monitor / failover scenario</div>
+          <div class="row three">
+            <label>Interval (ms) <input id="haInterval" type="number" value="1000" min="250"></label>
+            <label>Failure threshold <input id="haThreshold" type="number" value="3" min="1"></label>
+            <label>Duration (s) <input id="haDuration" type="number" value="20" min="1" max="3600"></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="haMonitorBtn">Monitor</button>
+            <button class="btn" id="haScenarioBtn" title="Fail the mock primary, then recover it">Run failover scenario</button>
+            <button class="btn ghost" data-action="ha-cancel">Cancel</button>
+          </div>
+          <div class="progress"><div class="bar" id="haProgress"></div></div>
+          <div class="console compact" id="haLog"></div>
+        </div>
+
+        <div class="panel form">
+          <div class="panel-head"><h3>keepalived generator</h3></div>
+          <div class="row three">
+            <label>VIP <input id="kaVip" value="10.0.0.100" spellcheck="false"></label>
+            <label>Interface <input id="kaIface" value="eth0" spellcheck="false"></label>
+            <label>Priority <input id="kaPriority" type="number" value="150" min="1" max="254"></label>
+          </div>
+          <div class="row three">
+            <label>Peer IP (optional) <input id="kaPeer" placeholder="10.0.0.101" spellcheck="false"></label>
+            <label>Router ID <input id="kaRouterId" type="number" value="51" min="1" max="255"></label>
+            <label>Check port <input id="kaPort" type="number" value="5060" min="1" max="65535"></label>
+          </div>
+          <div class="btn-row"><button class="btn primary" id="kaGenerate">Generate config</button></div>
+          <div class="accordion" id="kaOutput">
+            <p class="empty">Generate to see keepalived.conf, check and notify scripts.</p>
+          </div>
+        </div>
+      </div>
+      <div id="haResult" class="result wide"></div>
+    </section>
+
+    <!-- ============================== ADMIN ================================ -->
+    <section class="view" id="view-admin">
+      <div class="grid two">
+        <div class="panel form">
+          <div class="panel-head"><h3>Target scope</h3></div>
+          <label class="check-line"><input type="checkbox" id="setLocalhost" checked> Allow localhost</label>
+          <label>Allowed hosts (comma separated, wildcards ok)
+            <input id="setHosts" placeholder="lab.example.com, 10.20.0.*" spellcheck="false"></label>
+          <label>Allowed CIDRs (comma separated)
+            <input id="setNetworks" placeholder="10.20.0.0/16, 192.168.56.0/24" spellcheck="false"></label>
+          <div class="panel-sub">Safety limits</div>
+          <div class="row three">
+            <label>Max pps <input id="setMaxPps" type="number" value="500" min="1"></label>
+            <label>Max concurrency <input id="setMaxConc" type="number" value="250" min="1"></label>
+            <label>Max load duration (s) <input id="setMaxDuration" type="number" value="3600" min="1"></label>
+          </div>
+          <div class="row three">
+            <label>Max upload (MiB) <input id="setMaxUpload" type="number" value="256" min="1"></label>
+            <label>Portal API token <input id="setToken" type="password" placeholder="leave blank to disable"></label>
+            <label>Log allow-list paths <input id="setLogPaths" placeholder="C:\logs, /var/log" spellcheck="false"></label>
+          </div>
+          <div class="btn-row end"><button class="btn primary" id="settingsSave">Save settings</button></div>
+          <p class="hint">An empty scope means localhost only. Raising limits should only be done on an
+          isolated, authorized test network.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Portal</h3></div>
+          <div class="lab-grid">
+            <div><span class="k">Version</span><b id="admVersion">—</b></div>
+            <div><span class="k">Host</span><b class="mono" id="admHost">—</b></div>
+            <div><span class="k">Python</span><b class="mono" id="admPython">—</b></div>
+            <div><span class="k">Platform</span><b class="mono" id="admPlatform">—</b></div>
+            <div><span class="k">Jobs</span><b id="admJobs">—</b></div>
+            <div><span class="k">Token required</span><b id="admToken">—</b></div>
+          </div>
+          <div class="panel-sub">Toast / token for this browser</div>
+          <div class="row">
+            <label>API token <input id="clientToken" type="password" placeholder="X-Portal-Token"></label>
+            <div class="btn-row"><button class="btn" id="clientTokenSave">Use token</button></div>
+          </div>
+          <p class="hint">The token is stored in this browser's localStorage and sent as
+          <code>X-Portal-Token</code>.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Jobs</h3>
+          <button class="btn small ghost" data-action="jobs-refresh">Refresh</button></div>
+        <div class="table-wrap">
+          <table class="table"><thead><tr><th>Job</th><th>Kind</th><th>Status</th><th>Progress</th><th>Created</th><th></th></tr></thead>
+          <tbody id="jobsTable"><tr><td colspan="6" class="empty">No jobs.</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Audit log</h3>
+          <button class="btn small ghost" data-action="audit-refresh">Refresh</button></div>
+        <div class="table-wrap">
+          <table class="table"><thead><tr><th>Time</th><th>Action</th><th>Target</th><th>Outcome</th><th>Detail</th></tr></thead>
+          <tbody id="auditTable"><tr><td colspan="5" class="empty">No audit entries.</td></tr></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

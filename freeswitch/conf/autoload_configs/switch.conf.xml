@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<configuration name="switch.conf" description="Core Configuration">
+  <settings>
+    <param name="colorize-console" value="false"/>
+    <param name="loglevel" value="info"/>
+    <param name="max-sessions" value="1000"/>
+    <param name="sessions-per-second" value="100"/>
+    <param name="dump-cores" value="no"/>
+
+    <!-- Media port range.  Must match the UDP range published in
+         docker-compose.yml.  Deliberately does not overlap the portal's
+         built-in RTP echo (40000). -->
+    <param name="rtp-start-port" value="16384"/>
+    <param name="rtp-end-port" value="16484"/>
+  </settings>
+</configuration>

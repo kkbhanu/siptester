@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<configuration name="modules.conf" description="Modules">
+  <modules>
+    <!-- Database backend.  Must be loaded before mod_callcenter so the
+         mariadb:// DSN in callcenter.conf.xml resolves. -->
+    <load module="mod_mariadb"/>
+
+    <!-- Logging -->
+    <load module="mod_console"/>
+    <load module="mod_logfile"/>
+
+    <!-- Event / control surface -->
+    <load module="mod_event_socket"/>
+
+    <!-- Endpoint + applications -->
+    <load module="mod_sofia"/>
+    <load module="mod_loopback"/>
+    <load module="mod_commands"/>
+    <load module="mod_dptools"/>
+    <load module="mod_db"/>
+    <load module="mod_hash"/>
+    <load module="mod_valet_parking"/>
+
+    <!-- Dialplan -->
+    <load module="mod_dialplan_xml"/>
+
+    <!-- Conferencing and call center (the two features the demo focuses on) -->
+    <load module="mod_conference"/>
+    <load module="mod_callcenter"/>
+
+    <!-- Media plumbing -->
+    <load module="mod_sndfile"/>
+    <load module="mod_native_file"/>
+    <load module="mod_tone_stream"/>
+    <load module="mod_spandsp"/>
+    <load module="mod_opus"/>
+    <load module="mod_say_en"/>
+
+    <!-- CDRs (file based; the call center state lives in MySQL) -->
+    <load module="mod_cdr_csv"/>
+    <load module="mod_json_cdr"/>
+  </modules>
+</configuration>

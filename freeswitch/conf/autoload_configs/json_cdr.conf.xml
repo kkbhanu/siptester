@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<configuration name="json_cdr.conf" description="JSON CDR">
+  <settings>
+    <param name="log-dir" value="/var/log/freeswitch/json_cdr"/>
+    <param name="log-b-leg" value="false"/>
+    <param name="prefix" value="cdr-"/>
+    <param name="rotate" value="false"/>
+  </settings>
+</configuration>

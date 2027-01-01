@@ -1,0 +1,104 @@
+# VoIP Operations Portal - Dockerized FreeSWITCH + Kamailio demo stack.
+#
+#   MySQL 8.0        shared database server (host 3307)
+#   Kamailio 5.8     SIP edge / registrar / dispatcher (host 5080)
+#   FreeSWITCH 1.11  media, conference, call center, ESL (host 5070/8021)
+#
+# Host ports are deliberately offset from the portal's built-in SIP lab
+# (5060) and RTP echo (40000) so both can run at the same time.
+#
+# Usage:
+#   copy .env.example .env
+#   docker compose up -d --build
+#   docker compose logs -f
+#
+name: voip-stack
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: voip-mysql
+    restart: unless-stopped
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${FS_DB_NAME:-freeswitch}
+      MYSQL_USER: ${FS_DB_USER:-voip}
+      MYSQL_PASSWORD: ${FS_DB_PASSWORD:-voippass}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  freeswitch:
+    build:
+      context: ./freeswitch
+    container_name: voip-freeswitch
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      EXTERNAL_IP: ${EXTERNAL_IP:-127.0.0.1}
+      MYSQL_HOST: mysql
+      FS_DB: ${FS_DB_NAME:-freeswitch}
+      FS_DB_USER: ${FS_DB_USER:-voip}
+      FS_DB_PASSWORD: ${FS_DB_PASSWORD:-voippass}
+      ESL_PASSWORD: ${ESL_PASSWORD:-ClueCon}
+    ports:
+      - "5070:5060/udp"
+      - "5070:5060/tcp"
+      - "8021:8021/tcp"
+      - "16384-16484:16384-16484/udp"
+    volumes:
+      - fs-recordings:/usr/share/freeswitch/recordings
+      - fs-db:/var/lib/freeswitch/db
+      - fs-logs:/var/log/freeswitch
+    healthcheck:
+      test: ["CMD-SHELL", "fs_cli -H 127.0.0.1 -P 8021 -p \"$${ESL_PASSWORD}\" -x status >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  kamailio:
+    build:
+      context: ./kamailio
+    container_name: voip-kamailio
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      KAM_DB_HOST: mysql
+      KAM_DB_NAME: ${KAM_DB_NAME:-kamailio}
+      KAM_DB_USER: ${FS_DB_USER:-voip}
+      KAM_DB_PASSWORD: ${FS_DB_PASSWORD:-voippass}
+    ports:
+      - "5080:5060/udp"
+      - "5080:5060/tcp"
+    volumes:
+      - kam-logs:/var/log/kamailio
+    healthcheck:
+      test: ["CMD-SHELL", "kamcmd -s unixs:/run/kamailio/kamailio_ctl core.info >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  mysql-data:
+  fs-recordings:
+  fs-db:
+  fs-logs:
+  kam-logs:

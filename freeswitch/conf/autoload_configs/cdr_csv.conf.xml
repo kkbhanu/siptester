@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<configuration name="cdr_csv.conf" description="CDR CSV">
+  <settings>
+    <param name="log-dir" value="/var/log/freeswitch/cdr-csv"/>
+    <param name="default-template" value="default"/>
+  </settings>
+  <templates>
+    <template name="default">
+      <param name="accountcode" value="${accountcode}"/>
+      <param name="caller_id" value="${caller_id_number}"/>
+      <param name="destination_number" value="${destination_number}"/>
+      <param name="start_stamp" value="${start_stamp}"/>
+      <param name="answer_stamp" value="${answer_stamp}"/>
+      <param name="end_stamp" value="${end_stamp}"/>
+      <param name="duration" value="${duration}"/>
+      <param name="billsec" value="${billsec}"/>
+      <param name="hangup_cause" value="${hangup_cause}"/>
+      <param name="uuid" value="${uuid}"/>
+    </template>
+  </templates>
+</configuration>

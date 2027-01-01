@@ -1,0 +1,23 @@
+# Runtime / local state
+.env
+data/portal/
+*.pyc
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs / captures / artifacts
+*.log
+*.pcap
+*.pcapng
+
+# Local temp
+/tmp/

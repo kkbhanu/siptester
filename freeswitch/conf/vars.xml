@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<include>
+  <!--
+    Demo credentials.  This stack is intended for a local lab only.
+    Change default_password (softphone/agent password), the ESL password
+    and the MySQL password before exposing anything beyond localhost.
+  -->
+  <X-PRE-PROCESS cmd="set" data="default_password=FsDemo1234"/>
+
+  <!-- SIP domain served by this switch.  Must match Kamailio's domain when
+       both are used together (see ../kamailio/kamailio.cfg). -->
+  <X-PRE-PROCESS cmd="set" data="domain=voip.local"/>
+
+  <!-- Codec preference.  PCMU/PCMA first keeps browser and softphone demos
+       interoperable without transcoding surprises. -->
+  <X-PRE-PROCESS cmd="set" data="global_codec_prefs=PCMU,PCMA,OPUS,G722"/>
+  <X-PRE-PROCESS cmd="set" data="outbound_codec_prefs=PCMU,PCMA,OPUS,G722"/>
+
+  <!-- Internal SIP profile.  The container listens on 5060; compose maps it
+       to a host port that does not collide with the portal SIP lab. -->
+  <X-PRE-PROCESS cmd="set" data="internal_sip_port=5060"/>
+  <X-PRE-PROCESS cmd="set" data="internal_auth_calls=false"/>
+
+  <!--
+    Address advertised in SDP/Contact.  The Docker image cannot know the
+    host address, so the entrypoint substitutes __EXTERNAL_IP__ from the
+    EXTERNAL_IP environment variable (default 127.0.0.1 for same-host
+    softphones and the portal).  Set EXTERNAL_IP to the LAN address when
+    clients connect from other machines.
+  -->
+  <X-PRE-PROCESS cmd="set" data="external_rtp_ip=__EXTERNAL_IP__"/>
+  <X-PRE-PROCESS cmd="set" data="external_sip_ip=__EXTERNAL_IP__"/>
+
+  <!-- No music-on-hold assets are shipped in the slim image.  A silence
+       stream keeps queues and transfers working with no missing-file noise. -->
+  <X-PRE-PROCESS cmd="set" data="hold_music=silence_stream://-1"/>
+
+  <X-PRE-PROCESS cmd="set" data="outbound_caller_name=VoIP Demo"/>
+  <X-PRE-PROCESS cmd="set" data="outbound_caller_id=0000000000"/>
+</include>

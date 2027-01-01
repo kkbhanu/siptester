@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<configuration name="callcenter.conf" description="CallCenter">
+  <settings>
+    <!--
+      Native MariaDB/MySQL driver (mod_mariadb).  This is the same database
+      and credentials configured for the mysql service in docker-compose.yml;
+      the entrypoint substitutes the __MYSQL_*__ tokens from the environment.
+
+      mod_callcenter creates the members/agents/tiers tables on first start.
+    -->
+    <param name="odbc-dsn" value="mariadb://Server=__MYSQL_HOST__;Database=__FS_DB__;Uid=__FS_DB_USER__;Pwd=__FS_DB_PASSWORD__;"/>
+    <param name="cc-instance-id" value="voip-demo"/>
+    <param name="reserve-agents" value="true"/>
+    <param name="agent-originate-timeout" value="30"/>
+  </settings>
+
+  <queues>
+    <queue name="support@$${domain}">
+      <param name="strategy" value="longest-idle-agent"/>
+      <param name="moh-sound" value="$${hold_music}"/>
+      <param name="time-base-score" value="system"/>
+      <param name="max-wait-time" value="0"/>
+      <param name="max-wait-time-with-no-agent" value="120"/>
+      <param name="max-wait-time-with-no-agent-time-reached" value="5"/>
+      <param name="tier-rules-apply" value="false"/>
+      <param name="tier-rule-wait-second" value="300"/>
+      <param name="tier-rule-wait-multiply-level" value="true"/>
+      <param name="tier-rule-no-agent-no-wait" value="false"/>
+      <param name="discard-abandoned-after" value="60"/>
+      <param name="abandoned-resume-allowed" value="false"/>
+    </queue>
+  </queues>
+
+  <!--
+    Agents are FreeSWITCH directory users.  Register a softphone as
+    1001/1002/1003 directly against FreeSWITCH (host port 5070) to take a
+    queue call, or dial 7000 and wait for an agent to become available.
+  -->
+  <agents>
+    <agent name="1001@$${domain}" type="callback"
+           contact="[leg_timeout=15]user/1001@$${domain}"
+           status="Available" max-no-answer="3" wrap-up-time="5"
+           reject-delay-time="5" busy-delay-time="30"/>
+    <agent name="1002@$${domain}" type="callback"
+           contact="[leg_timeout=15]user/1002@$${domain}"
+           status="Available" max-no-answer="3" wrap-up-time="5"
+           reject-delay-time="5" busy-delay-time="30"/>
+    <agent name="1003@$${domain}" type="callback"
+           contact="[leg_timeout=15]user/1003@$${domain}"
+           status="Available" max-no-answer="3" wrap-up-time="5"
+           reject-delay-time="5" busy-delay-time="30"/>
+  </agents>
+
+  <tiers>
+    <tier agent="1001@$${domain}" queue="support@$${domain}" level="1" position="1"/>
+    <tier agent="1002@$${domain}" queue="support@$${domain}" level="1" position="2"/>
+    <tier agent="1003@$${domain}" queue="support@$${domain}" level="1" position="3"/>
+  </tiers>
+</configuration>

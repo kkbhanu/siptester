@@ -1,0 +1,14 @@
+# Kamailio dispatcher destination sets
+# Format: set_id, destination_uri [weight] [priority] [attrs]
+# Load with: kamctl dispatcher reload
+
+# Group 1: FreeSWITCH media servers (UDP)
+1 sip:10.0.1.11:5060;transport=udp 10 0 'role=fs;dc=dc1'
+1 sip:10.0.1.12:5060;transport=udp 10 0 'role=fs;dc=dc1'
+
+# Group 2: FreeSWITCH media servers (TCP / TLS)
+2 sip:10.0.2.11:5060;transport=tcp 10 0 'role=fs;dc=dc2'
+2 sip:10.0.2.12:5060;transport=tcp 10 0 'role=fs;dc=dc2'
+
+# Group 3: external carrier / SBC (example)
+3 sip:203.0.113.10:5060;transport=udp 1 0 'role=carrier'

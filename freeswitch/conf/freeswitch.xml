@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+  VoIP Operations Portal - FreeSWITCH demo configuration.
+
+  This is a deliberately small, explicit configuration (not the stock
+  "vanilla" profile) so every module, user, queue and conference used by
+  the portal demo is visible in one place.
+
+  Layout:
+    vars.xml                     preprocessor variables
+    autoload_configs/*.xml       module configuration
+    sip_profiles/internal.xml    the single SIP profile used by the lab
+    directory/default.xml        domain + user directory
+    directory/default/*.xml      demo extensions 1000-1003
+    dialplan/default.xml         dialplan for extensions, conference, queue
+-->
+<document type="freeswitch/xml">
+  <X-PRE-PROCESS cmd="include" data="vars.xml"/>
+
+  <section name="configuration" description="Various Configuration">
+    <X-PRE-PROCESS cmd="include" data="autoload_configs/*.xml"/>
+  </section>
+
+  <section name="dialplan" description="Regex/XML Dialplan">
+    <X-PRE-PROCESS cmd="include" data="dialplan/*.xml"/>
+  </section>
+
+  <section name="directory" description="User Directory">
+    <X-PRE-PROCESS cmd="include" data="directory/*.xml"/>
+  </section>
+</document>

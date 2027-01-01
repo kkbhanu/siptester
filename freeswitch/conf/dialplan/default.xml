@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<include>
+  <context name="default">
+
+    <!-- Extension-to-extension calls between phones registered directly
+         against FreeSWITCH (agents, test softphones). -->
+    <extension name="local_extension">
+      <condition field="destination_number" expression="^(10[0-9]{2})$">
+        <action application="set" data="hangup_after_bridge=true"/>
+        <action application="set" data="continue_on_fail=true"/>
+        <action application="bridge" data="user/$1@$${domain}"/>
+      </condition>
+    </extension>
+
+    <!-- Conference rooms 3000-3999.  Dial 3000 to join the demo bridge. -->
+    <extension name="conference_room">
+      <condition field="destination_number" expression="^(3[0-9]{3})$">
+        <action application="answer"/>
+        <action application="conference" data="$1@$${domain}"/>
+      </condition>
+    </extension>
+
+    <!-- Call center queue.  Dial 7000 to enter support@voip.local. -->
+    <extension name="callcenter_support">
+      <condition field="destination_number" expression="^7000$">
+        <action application="answer"/>
+        <action application="callcenter" data="support@$${domain}"/>
+      </condition>
+    </extension>
+
+    <!-- Media tests. -->
+    <extension name="echo_test">
+      <condition field="destination_number" expression="^9196$">
+        <action application="answer"/>
+        <action application="echo"/>
+      </condition>
+    </extension>
+
+    <extension name="tone_test">
+      <condition field="destination_number" expression="^9197$">
+        <action application="answer"/>
+        <action application="playback" data="tone_stream://%(500,0,640)"/>
+      </condition>
+    </extension>
+
+  </context>
+</include>

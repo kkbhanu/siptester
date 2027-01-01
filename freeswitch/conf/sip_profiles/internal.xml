@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<profile name="internal">
+  <!--
+    Single SIP profile.  It terminates registrations from demo softphones
+    (and agent phones) and accepts INVITEs relayed by Kamailio.
+
+    Kamailio is the authenticated edge; this profile therefore does not
+    re-challenge calls.  Do not expose port 5070 directly to untrusted
+    networks.
+  -->
+  <settings>
+    <param name="context" value="default"/>
+    <param name="dialplan" value="XML"/>
+    <param name="sip-port" value="$${internal_sip_port}"/>
+    <param name="sip-ip" value="$${local_ip_v4}"/>
+    <param name="rtp-ip" value="$${local_ip_v4}"/>
+    <param name="ext-sip-ip" value="$${external_sip_ip}"/>
+    <param name="ext-rtp-ip" value="$${external_rtp_ip}"/>
+
+    <param name="auth-calls" value="$${internal_auth_calls}"/>
+    <param name="inbound-codec-prefs" value="$${global_codec_prefs}"/>
+    <param name="outbound-codec-prefs" value="$${global_codec_prefs}"/>
+    <param name="gateway-codec-prefs" value="$${global_codec_prefs}"/>
+    <param name="inbound-codec-negotiation" value="generous"/>
+
+    <param name="force-register-domain" value="$${domain}"/>
+    <param name="force-subscription-domain" value="$${domain}"/>
+    <param name="force-register-db-domain" value="$${domain}"/>
+
+    <param name="aggressive-nat-detection" value="true"/>
+    <param name="apply-nat-acl" value="nat.auto"/>
+    <param name="watchdog-enabled" value="false"/>
+    <param name="hold-music" value="$${hold_music}"/>
+    <param name="enable-timer" value="false"/>
+  </settings>
+</profile>
